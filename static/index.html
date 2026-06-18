@@ -21,13 +21,18 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .doc-item { padding: 12px 16px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
 .doc-item:hover { background: #f9fafb; }
 .doc-item.active { background: #eef2ff; }
-.doc-item-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.doc-item-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
 .doc-item-meta { font-size: 12px; color: #6b7280; margin-bottom: 6px; }
 .doc-item-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .doc-item-tag { font-size: 11px; padding: 2px 7px; background: #f3f4f6; color: #4b5563; border-radius: 10px; }
+.role-badge { font-size: 10px; padding: 1px 6px; border-radius: 8px; font-weight: 600; text-transform: uppercase; }
+.role-badge.owner { background: #fef3c7; color: #92400e; }
+.role-badge.editor { background: #dbeafe; color: #1e40af; }
+.role-badge.commenter { background: #d1fae5; color: #065f46; }
+.role-badge.viewer { background: #f3f4f6; color: #6b7280; }
 .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-.main-header { padding: 16px 24px; background: #fff; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 12px; }
-.main-header input { flex: 1; font-size: 20px; font-weight: 600; border: none; outline: none; padding: 4px; }
+.main-header { padding: 16px 24px; background: #fff; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.main-header input { font-size: 20px; font-weight: 600; border: none; outline: none; padding: 4px; }
 .main-header input:focus { background: #f9fafb; border-radius: 4px; }
 .version-info { font-size: 13px; color: #6b7280; white-space: nowrap; }
 .header-btn { padding: 8px 14px; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; font-size: 13px; cursor: pointer; }
@@ -36,14 +41,18 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .header-btn.primary:hover { background: #4338ca; }
 .header-btn.danger { color: #dc2626; border-color: #fecaca; }
 .header-btn.danger:hover { background: #fef2f2; }
+.header-btn.success { background: #16a34a; color: #fff; border-color: #16a34a; }
+.header-btn.success:hover { background: #15803d; }
+.header-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .editor-area { flex: 1; display: flex; overflow: hidden; }
 .editor-container { flex: 1; display: flex; flex-direction: column; padding: 20px; overflow: hidden; }
 .tags-input { padding: 8px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 12px; font-size: 13px; width: 100%; }
 .editor { flex: 1; padding: 16px; border: 1px solid #ddd; border-radius: 6px; resize: none; font-family: 'SF Mono', Monaco, monospace; font-size: 14px; line-height: 1.6; outline: none; }
 .editor:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
-.right-panel { width: 340px; background: #fff; border-left: 1px solid #eee; display: flex; flex-direction: column; }
-.tabs { display: flex; border-bottom: 1px solid #eee; }
-.tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-size: 13px; font-weight: 500; color: #6b7280; }
+.editor:disabled { background: #f9fafb; color: #6b7280; }
+.right-panel { width: 380px; background: #fff; border-left: 1px solid #eee; display: flex; flex-direction: column; }
+.tabs { display: flex; border-bottom: 1px solid #eee; flex-wrap: wrap; }
+.tab { flex: 1; min-width: 60px; padding: 10px 6px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 500; color: #6b7280; }
 .tab.active { color: #4f46e5; border-bottom: 2px solid #4f46e5; }
 .tab-content { flex: 1; overflow-y: auto; padding: 16px; }
 .panel-section { margin-bottom: 20px; }
@@ -100,6 +109,48 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 .user-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #f3f4f6; border-radius: 12px; font-size: 12px; }
 .user-badge input { border: none; background: transparent; outline: none; width: 80px; font-size: 12px; }
+.member-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border: 1px solid #eee; border-radius: 6px; margin-bottom: 6px; }
+.member-info { display: flex; align-items: center; gap: 8px; }
+.member-name { font-size: 13px; font-weight: 500; }
+.member-actions { display: flex; gap: 4px; align-items: center; }
+.member-actions select { padding: 3px 6px; font-size: 11px; border: 1px solid #ddd; border-radius: 4px; }
+.member-actions button { padding: 3px 8px; font-size: 11px; border: 1px solid #fecaca; color: #dc2626; background: #fff; border-radius: 4px; cursor: pointer; }
+.member-actions button:hover { background: #fef2f2; }
+.add-member-row { display: flex; gap: 6px; margin-bottom: 12px; }
+.add-member-row input { flex: 1; padding: 6px 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 12px; }
+.add-member-row select { padding: 6px 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 12px; }
+.add-member-row button { padding: 6px 12px; background: #4f46e5; color: #fff; border: none; border-radius: 4px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.publish-item { padding: 10px; border: 1px solid #eee; border-radius: 6px; margin-bottom: 8px; }
+.publish-item.pending { border-left: 3px solid #f59e0b; }
+.publish-item.approved { border-left: 3px solid #16a34a; }
+.publish-item.rejected { border-left: 3px solid #dc2626; }
+.publish-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.publish-status { font-size: 12px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+.publish-status.pending { background: #fef3c7; color: #92400e; }
+.publish-status.approved { background: #d1fae5; color: #065f46; }
+.publish-status.rejected { background: #fee2e2; color: #991b1b; }
+.publish-meta { font-size: 12px; color: #6b7280; margin-bottom: 6px; }
+.publish-notes { font-size: 13px; color: #374151; }
+.publish-actions { margin-top: 8px; display: flex; gap: 6px; }
+.publish-actions button { padding: 4px 10px; font-size: 12px; border-radius: 4px; cursor: pointer; border: 1px solid #d1d5db; background: #fff; }
+.publish-actions button.approve { background: #16a34a; color: #fff; border-color: #16a34a; }
+.publish-actions button.reject { background: #dc2626; color: #fff; border-color: #dc2626; }
+.pub-version-item { padding: 10px; border: 1px solid #d1fae5; border-radius: 6px; margin-bottom: 8px; background: #f0fdf4; }
+.pub-version-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.pub-version-badge { font-size: 11px; padding: 2px 8px; background: #16a34a; color: #fff; border-radius: 10px; font-weight: 600; }
+.conflict-item { padding: 10px; border: 1px solid #fecaca; border-radius: 6px; margin-bottom: 8px; }
+.conflict-item.resolved { border-color: #d1fae5; background: #f0fdf4; opacity: 0.7; }
+.conflict-meta { font-size: 12px; color: #6b7280; margin-bottom: 6px; }
+.resolve-btn { padding: 4px 10px; background: #16a34a; color: #fff; border: none; border-radius: 4px; font-size: 12px; cursor: pointer; }
+.resolve-btn:hover { background: #15803d; }
+.export-log-item { padding: 6px 10px; border: 1px solid #eee; border-radius: 6px; margin-bottom: 4px; font-size: 12px; color: #6b7280; }
+.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.modal-box { background: #fff; border-radius: 8px; width: 500px; max-height: 80vh; overflow-y: auto; padding: 20px; }
+.modal-box h2 { font-size: 18px; margin-bottom: 16px; }
+.modal-box textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; resize: vertical; min-height: 80px; margin-bottom: 12px; font-family: inherit; }
+.modal-box .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.modal-box .modal-actions button { padding: 8px 16px; border-radius: 6px; font-size: 14px; cursor: pointer; border: 1px solid #d1d5db; background: #fff; }
+.modal-box .modal-actions button.primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
 </style>
 </head>
 <body>
@@ -123,22 +174,28 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
     <div class="main-header">
       <input type="text" id="docTitle" placeholder="文档标题">
       <span class="version-info" id="versionInfo"></span>
+      <span id="roleDisplay"></span>
+      <button class="header-btn" id="btnMembers" onclick="switchTab('members')">👥 成员</button>
       <button class="header-btn" onclick="showVersions()">📚 版本</button>
       <button class="header-btn" onclick="showComments()">💬 评论</button>
+      <button class="header-btn" id="btnPublish" onclick="switchTab('publish')">🚀 发布</button>
       <button class="header-btn" onclick="exportDoc()">📤 导出</button>
-      <button class="header-btn primary" onclick="saveDocument()">💾 保存</button>
-      <button class="header-btn danger" onclick="deleteDocument()">🗑️</button>
+      <button class="header-btn primary" id="btnSave" onclick="saveDocument()">💾 保存</button>
+      <button class="header-btn danger" id="btnDelete" onclick="deleteDocument()">🗑️</button>
     </div>
     <div class="editor-area">
       <div class="editor-container">
-        <input type="text" class="tags-input" id="docTags" placeholder="标签（逗号分隔，如：需求,设计,前端）">
+        <input type="text" class="tags-input" id="docTags" placeholder="标签（逗号分隔）">
         <textarea class="editor" id="docContent" placeholder="开始写作..."></textarea>
       </div>
       <aside class="right-panel" id="rightPanel">
         <div class="tabs">
-          <div class="tab active" data-tab="versions" onclick="switchTab('versions')">版本历史</div>
-          <div class="tab" data-tab="comments" onclick="switchTab('comments')">评论标注</div>
-          <div class="tab" data-tab="rollbacks" onclick="switchTab('rollbacks')">回滚记录</div>
+          <div class="tab" data-tab="versions" onclick="switchTab('versions')">版本</div>
+          <div class="tab" data-tab="comments" onclick="switchTab('comments')">评论</div>
+          <div class="tab" data-tab="members" onclick="switchTab('members')">成员</div>
+          <div class="tab" data-tab="publish" onclick="switchTab('publish')">发布</div>
+          <div class="tab" data-tab="conflicts" onclick="switchTab('conflicts')">冲突</div>
+          <div class="tab" data-tab="rollbacks" onclick="switchTab('rollbacks')">回滚</div>
         </div>
         <div class="tab-content" id="tabContent"></div>
       </aside>
@@ -155,6 +212,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 </div>
 
 <div id="conflictModal" class="conflict-modal" style="display:none;"></div>
+<div id="modalContainer"></div>
 <div id="toastContainer"></div>
 
 <script>
@@ -186,10 +244,16 @@ async function api(url, options = {}) {
 }
 
 async function loadDocuments() {
-  const { data } = await api('/api/documents' + (activeTagFilter ? '?tag=' + encodeURIComponent(activeTagFilter) : ''));
+  const { data } = await api('/api/documents?username=' + encodeURIComponent(getUsername()));
   documents = data || [];
-  renderDocList();
-  renderTagFilter();
+  if (Array.isArray(documents)) {
+    renderDocList();
+    renderTagFilter();
+  } else {
+    documents = [];
+    renderDocList();
+    renderTagFilter();
+  }
 }
 
 function renderTagFilter() {
@@ -198,7 +262,7 @@ function renderTagFilter() {
   const container = document.getElementById('tagFilter');
   let html = '<span class="tag-chip ' + (activeTagFilter === '' ? 'active' : '') + '" onclick="filterByTag(\'\')">全部</span>';
   Array.from(allTags).forEach(tag => {
-    html += '<span class="tag-chip ' + (activeTagFilter === tag ? 'active' : '') + '" onclick="filterByTag(\'' + tag.replace(/'/g, "\\'") + '\')">' + tag + '</span>';
+    html += '<span class="tag-chip ' + (activeTagFilter === tag ? 'active' : '') + '" onclick="filterByTag(\'' + tag.replace(/'/g, "\\'") + '\')">' + escapeHtml(tag) + '</span>';
   });
   container.innerHTML = html;
 }
@@ -208,10 +272,15 @@ function filterByTag(tag) {
   loadDocuments();
 }
 
+function roleBadge(role) {
+  const labels = { owner: '所有者', editor: '编辑者', commenter: '评论者', viewer: '访客' };
+  return '<span class="role-badge ' + role + '">' + (labels[role] || role) + '</span>';
+}
+
 function renderDocList() {
   const q = searchQuery.toLowerCase();
   const filtered = documents.filter(d =>
-    !q || d.title.toLowerCase().includes(q) || d.content.toLowerCase().includes(q)
+    !q || d.title.toLowerCase().includes(q) || (d.content || '').toLowerCase().includes(q)
   );
   const list = document.getElementById('docList');
   if (filtered.length === 0) {
@@ -220,7 +289,7 @@ function renderDocList() {
   }
   list.innerHTML = filtered.map(d => `
     <div class="doc-item ${currentDoc && currentDoc.id === d.id ? 'active' : ''}" onclick="openDocument(${d.id})">
-      <div class="doc-item-title">${escapeHtml(d.title)} <span style="color:#9ca3af;font-weight:normal;font-size:11px;">v${d.version}</span></div>
+      <div class="doc-item-title">${escapeHtml(d.title)} <span style="color:#9ca3af;font-weight:normal;font-size:11px;">v${d.version}</span> ${d.my_role ? roleBadge(d.my_role) : ''}</div>
       <div class="doc-item-meta">👤 ${escapeHtml(d.last_editor)} · ${d.updated_at}</div>
       <div class="doc-item-tags">${(d.tags || []).map(t => '<span class="doc-item-tag">' + escapeHtml(t) + '</span>').join('')}</div>
     </div>
@@ -247,16 +316,45 @@ async function createDocument() {
 }
 
 async function openDocument(id) {
-  const { data } = await api('/api/documents/' + id);
+  const { ok, data, status } = await api('/api/documents/' + id + '?username=' + encodeURIComponent(getUsername()));
+  if (!ok) {
+    showToast(data.error || '无法访问文档', 'error');
+    return;
+  }
   currentDoc = data;
   document.getElementById('emptyState').style.display = 'none';
   document.getElementById('mainArea').style.display = 'flex';
   document.getElementById('docTitle').value = data.title;
-  document.getElementById('docContent').value = data.content;
+  document.getElementById('docContent').value = data.content || '';
   document.getElementById('docTags').value = (data.tags || []).join(', ');
+  updateUIForRole();
   updateVersionInfo();
   renderDocList();
   switchTab(currentTab);
+}
+
+function updateUIForRole() {
+  if (!currentDoc) return;
+  const role = currentDoc.my_role;
+  const isOwner = role === 'owner';
+  const isEditor = role === 'editor';
+  const isCommenter = role === 'commenter';
+  const isViewer = role === 'viewer';
+
+  document.getElementById('btnSave').style.display = (isOwner || isEditor) ? '' : 'none';
+  document.getElementById('btnDelete').style.display = isOwner ? '' : 'none';
+  document.getElementById('btnPublish').style.display = (isOwner || isEditor) ? '' : 'none';
+  document.getElementById('docTitle').disabled = !(isOwner || isEditor);
+  document.getElementById('docContent').disabled = !(isOwner || isEditor);
+  document.getElementById('docTags').disabled = !(isOwner || isEditor);
+
+  const roleDisplay = document.getElementById('roleDisplay');
+  roleDisplay.innerHTML = roleBadge(role);
+
+  if (isViewer) {
+    const info = currentDoc.viewing_published_version ? ' (查看发布版 v' + currentDoc.viewing_published_version + ')' : ' (无发布版本)';
+    roleDisplay.innerHTML += '<span style="font-size:11px;color:#6b7280;">' + info + '</span>';
+  }
 }
 
 function updateVersionInfo() {
@@ -267,6 +365,12 @@ function updateVersionInfo() {
 
 async function saveDocument(force = false, conflictMode = 'detect') {
   if (!currentDoc) return;
+  const role = currentDoc.my_role;
+  if (role !== 'owner' && role !== 'editor') {
+    showToast('权限不足：只有编辑者或所有者可以保存', 'error');
+    return;
+  }
+
   const title = document.getElementById('docTitle').value.trim() || '未命名文档';
   const content = document.getElementById('docContent').value;
   const tags = document.getElementById('docTags').value.split(',').map(t => t.trim()).filter(Boolean);
@@ -371,13 +475,24 @@ function forceSave() {
 
 async function deleteDocument() {
   if (!currentDoc) return;
+  if (currentDoc.my_role !== 'owner') {
+    showToast('只有所有者可以删除文档', 'error');
+    return;
+  }
   if (!confirm('确定删除此文档？所有版本和评论都会丢失。')) return;
-  await api('/api/documents/' + currentDoc.id, { method: 'DELETE' });
-  showToast('文档已删除', 'success');
-  currentDoc = null;
-  document.getElementById('mainArea').style.display = 'none';
-  document.getElementById('emptyState').style.display = 'flex';
-  await loadDocuments();
+  const { ok, data } = await api('/api/documents/' + currentDoc.id, {
+    method: 'DELETE',
+    body: JSON.stringify({ username: getUsername() })
+  });
+  if (ok) {
+    showToast('文档已删除', 'success');
+    currentDoc = null;
+    document.getElementById('mainArea').style.display = 'none';
+    document.getElementById('emptyState').style.display = 'flex';
+    await loadDocuments();
+  } else {
+    showToast(data.error || '删除失败', 'error');
+  }
 }
 
 async function switchTab(tab) {
@@ -385,13 +500,18 @@ async function switchTab(tab) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
   if (!currentDoc) return;
   const content = document.getElementById('tabContent');
+  const role = currentDoc.my_role;
 
   if (tab === 'versions') {
-    const { data } = await api(`/api/documents/${currentDoc.id}/versions`);
+    if (role !== 'owner' && role !== 'editor') {
+      content.innerHTML = '<p style="font-size:13px;color:#9ca3af;">权限不足，无法查看版本历史</p>';
+      return;
+    }
+    const { data } = await api(`/api/documents/${currentDoc.id}/versions?username=${encodeURIComponent(getUsername())}`);
     content.innerHTML = `
       <div class="panel-section">
-        <h3>历史版本（${data.length}）</h3>
-        ${data.map(v => `
+        <h3>历史版本（${data.length || 0}）</h3>
+        ${(data || []).map(v => `
           <div class="version-item">
             <div class="version-item-header">
               <span class="version-num">v${v.version}</span>
@@ -405,37 +525,161 @@ async function switchTab(tab) {
       </div>
     `;
   } else if (tab === 'comments') {
-    const { data } = await api(`/api/documents/${currentDoc.id}/comments`);
+    const { ok, data } = await api(`/api/documents/${currentDoc.id}/comments?username=${encodeURIComponent(getUsername())}`);
+    if (!ok) {
+      content.innerHTML = '<p style="font-size:13px;color:#9ca3af;">权限不足</p>';
+      return;
+    }
+    const canComment = role === 'owner' || role === 'editor' || role === 'commenter';
     content.innerHTML = `
+      ${canComment ? `
       <div class="panel-section new-comment">
         <h3>新建评论</h3>
         <textarea id="newCommentText" placeholder="输入评论内容...（可先在编辑器中选中文本作为锚点）"></textarea>
         <button onclick="addComment()">💬 添加评论</button>
       </div>
+      ` : ''}
       <div class="panel-section">
-        <h3>所有评论（${data.length}）</h3>
-        ${data.length === 0 ? '<p style="font-size:13px;color:#9ca3af;">暂无评论</p>' : data.map(c => `
+        <h3>所有评论（${(data || []).length}）</h3>
+        ${(data || []).length === 0 ? '<p style="font-size:13px;color:#9ca3af;">暂无评论</p>' : (data || []).map(c => `
           <div class="comment-item ${c.resolved ? 'resolved' : ''}">
             <div class="comment-header">
               <span class="comment-author">👤 ${escapeHtml(c.author)}</span>
               <span class="comment-date">${c.created_at}</span>
             </div>
-            ${c.anchor_text ? `<div class="comment-anchor">📎 "${escapeHtml(c.anchor_text.substring(0, 50))}${c.anchor_text.length > 50 ? '...' : ''}"</div>` : ''}
+            ${c.anchor_text ? `<div class="comment-anchor">📎 "${escapeHtml((c.anchor_text || '').substring(0, 50))}${c.anchor_text && c.anchor_text.length > 50 ? '...' : ''}"</div>` : ''}
             <div class="comment-text">${escapeHtml(c.content)}</div>
             <div class="comment-actions">
-              <button onclick="toggleResolve(${c.id}, ${c.resolved ? 0 : 1})">${c.resolved ? '↩️ 重新打开' : '✓ 标记已解决'}</button>
-              <button onclick="deleteComment(${c.id})">🗑️ 删除</button>
+              ${canComment ? `<button onclick="toggleResolve(${c.id}, ${c.resolved ? 0 : 1})">${c.resolved ? '↩️ 重新打开' : '✓ 标记已解决'}</button>` : ''}
+              ${canComment && (role !== 'commenter' || c.author === getUsername()) ? `<button onclick="deleteComment(${c.id})">🗑️ 删除</button>` : ''}
             </div>
           </div>
         `).join('')}
       </div>
     `;
-  } else if (tab === 'rollbacks') {
-    const { data } = await api(`/api/documents/${currentDoc.id}/rollback-logs`);
+  } else if (tab === 'members') {
+    const { ok, data } = await api(`/api/documents/${currentDoc.id}/members?username=${encodeURIComponent(getUsername())}`);
+    if (!ok) {
+      content.innerHTML = '<p style="font-size:13px;color:#9ca3af;">权限不足</p>';
+      return;
+    }
+    const isOwner = role === 'owner';
     content.innerHTML = `
       <div class="panel-section">
-        <h3>回滚记录（${data.length}）</h3>
-        ${data.length === 0 ? '<p style="font-size:13px;color:#9ca3af;">暂无回滚记录</p>' : data.map(r => `
+        <h3>文档成员</h3>
+        ${isOwner ? `
+        <div class="add-member-row">
+          <input type="text" id="newMemberName" placeholder="用户名">
+          <select id="newMemberRole">
+            <option value="editor">编辑者</option>
+            <option value="commenter">评论者</option>
+            <option value="viewer">访客</option>
+          </select>
+          <button onclick="addMember()">邀请</button>
+        </div>
+        ` : ''}
+        ${(data || []).map(m => `
+          <div class="member-item">
+            <div class="member-info">
+              <span class="member-name">👤 ${escapeHtml(m.username)}</span>
+              ${roleBadge(m.role)}
+            </div>
+            ${isOwner && m.role !== 'owner' ? `
+            <div class="member-actions">
+              <select onchange="updateMemberRole('${escapeHtml(m.username)}', this.value)">
+                <option value="editor" ${m.role === 'editor' ? 'selected' : ''}>编辑者</option>
+                <option value="commenter" ${m.role === 'commenter' ? 'selected' : ''}>评论者</option>
+                <option value="viewer" ${m.role === 'viewer' ? 'selected' : ''}>访客</option>
+              </select>
+              <button onclick="removeMember('${escapeHtml(m.username)}')">移除</button>
+            </div>
+            ` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (tab === 'publish') {
+    const [pubReqRes, pubVerRes] = await Promise.all([
+      api(`/api/documents/${currentDoc.id}/publish-requests?username=${encodeURIComponent(getUsername())}`),
+      api(`/api/documents/${currentDoc.id}/published-versions?username=${encodeURIComponent(getUsername())}`)
+    ]);
+    const requests = pubReqRes.ok ? (pubReqRes.data || []) : [];
+    const pubVersions = pubVerRes.ok ? (pubVerRes.data || []) : [];
+    const canRequestPublish = role === 'owner' || role === 'editor';
+    const isOwner = role === 'owner';
+
+    content.innerHTML = `
+      ${canRequestPublish ? `
+      <div class="panel-section">
+        <h3>提交发布申请</h3>
+        <textarea id="releaseNotesInput" placeholder="发布说明..." style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;font-size:13px;resize:vertical;min-height:60px;margin-bottom:8px;font-family:inherit;"></textarea>
+        <button class="header-btn success" onclick="submitPublishRequest()">🚀 提交发布申请</button>
+      </div>
+      ` : ''}
+      <div class="panel-section">
+        <h3>发布审批记录（${requests.length}）</h3>
+        ${requests.length === 0 ? '<p style="font-size:13px;color:#9ca3af;">暂无发布申请</p>' : requests.map(pr => `
+          <div class="publish-item ${pr.status}">
+            <div class="publish-header">
+              <span>👤 ${escapeHtml(pr.requester)}</span>
+              <span class="publish-status ${pr.status}">${pr.status === 'pending' ? '待审批' : pr.status === 'approved' ? '已通过' : '已驳回'}</span>
+            </div>
+            <div class="publish-meta">${pr.created_at}${pr.reviewer ? ' · 审批人: ' + escapeHtml(pr.reviewer) : ''}</div>
+            ${pr.release_notes ? `<div class="publish-notes">📝 ${escapeHtml(pr.release_notes)}</div>` : ''}
+            ${pr.review_comment ? `<div style="font-size:12px;color:#6b7280;margin-top:4px;">💬 ${escapeHtml(pr.review_comment)}</div>` : ''}
+            ${isOwner && pr.status === 'pending' ? `
+            <div class="publish-actions">
+              <button class="approve" onclick="approvePublishRequest(${pr.id})">✅ 通过</button>
+              <button class="reject" onclick="rejectPublishRequest(${pr.id})">❌ 驳回</button>
+            </div>
+            ` : ''}
+          </div>
+        `).join('')}
+      </div>
+      <div class="panel-section">
+        <h3>已发布版本（${pubVersions.length}）</h3>
+        ${pubVersions.length === 0 ? '<p style="font-size:13px;color:#9ca3af;">暂无发布版本</p>' : pubVersions.map(pv => `
+          <div class="pub-version-item">
+            <div class="pub-version-header">
+              <span>📦 v${pv.version} <span class="pub-version-badge">已发布</span></span>
+              <span style="font-size:11px;color:#6b7280;">${pv.published_at}</span>
+            </div>
+            <div style="font-size:12px;color:#6b7280;margin:4px 0;">👤 ${escapeHtml(pv.publisher)}${pv.release_notes ? ' · 📝 ' + escapeHtml(pv.release_notes) : ''}</div>
+            <div style="font-size:12px;color:#16a34a;">🔒 不可修改</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (tab === 'conflicts') {
+    if (role !== 'owner' && role !== 'editor') {
+      content.innerHTML = '<p style="font-size:13px;color:#9ca3af;">权限不足</p>';
+      return;
+    }
+    const { data } = await api(`/api/documents/${currentDoc.id}/conflicts?username=${encodeURIComponent(getUsername())}`);
+    content.innerHTML = `
+      <div class="panel-section">
+        <h3>编辑冲突记录（${(data || []).length}）</h3>
+        ${(data || []).length === 0 ? '<p style="font-size:13px;color:#9ca3af;">暂无冲突记录</p>' : (data || []).map(cf => `
+          <div class="conflict-item ${cf.status === 'resolved' ? 'resolved' : ''}">
+            <div class="conflict-meta">
+              ${cf.status === 'unresolved' ? '⚠️ 未解决' : '✅ 已解决'} · ${cf.created_at}
+              ${cf.resolved_by ? ' · 解决者: ' + escapeHtml(cf.resolved_by) : ''}
+            </div>
+            ${cf.status === 'unresolved' ? `<button class="resolve-btn" onclick="resolveConflict(${cf.id})">标记已解决</button>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (tab === 'rollbacks') {
+    if (role !== 'owner' && role !== 'editor') {
+      content.innerHTML = '<p style="font-size:13px;color:#9ca3af;">权限不足</p>';
+      return;
+    }
+    const { data } = await api(`/api/documents/${currentDoc.id}/rollback-logs?username=${encodeURIComponent(getUsername())}`);
+    content.innerHTML = `
+      <div class="panel-section">
+        <h3>回滚记录（${(data || []).length}）</h3>
+        ${(data || []).length === 0 ? '<p style="font-size:13px;color:#9ca3af;">暂无回滚记录</p>' : (data || []).map(r => `
           <div class="rollback-log">
             <div>👤 ${escapeHtml(r.operator)} · ${r.created_at}</div>
             <div>从 <strong>v${r.from_version}</strong> 回滚到 <strong>v${r.to_version}</strong></div>
@@ -447,6 +691,11 @@ async function switchTab(tab) {
 }
 
 async function rollbackTo(version) {
+  if (!currentDoc) return;
+  if (currentDoc.my_role !== 'owner' && currentDoc.my_role !== 'editor') {
+    showToast('权限不足', 'error');
+    return;
+  }
   if (!confirm(`确定回滚到 v${version}？将创建新版本保留当前状态。`)) return;
   const res = await api(`/api/documents/${currentDoc.id}/rollback`, {
     method: 'POST',
@@ -465,10 +714,16 @@ async function rollbackTo(version) {
 }
 
 async function addComment() {
+  if (!currentDoc) return;
+  const role = currentDoc.my_role;
+  if (role !== 'owner' && role !== 'editor' && role !== 'commenter') {
+    showToast('权限不足：只有评论者及以上角色可以评论', 'error');
+    return;
+  }
   const text = document.getElementById('newCommentText').value.trim();
   if (!text) { showToast('请输入评论内容', 'error'); return; }
   const editor = document.getElementById('docContent');
-  const anchor = editor.value.substring(editor.selectionStart, editor.selectionEnd);
+  const anchor = editor.disabled ? '' : editor.value.substring(editor.selectionStart, editor.selectionEnd);
   await api(`/api/documents/${currentDoc.id}/comments`, {
     method: 'POST',
     body: JSON.stringify({
@@ -476,8 +731,8 @@ async function addComment() {
       content: text,
       version: currentDoc.version,
       anchor_text: anchor,
-      start_pos: editor.selectionStart,
-      end_pos: editor.selectionEnd
+      start_pos: editor.disabled ? 0 : editor.selectionStart,
+      end_pos: editor.disabled ? 0 : editor.selectionEnd
     })
   });
   showToast('评论已添加', 'success');
@@ -487,15 +742,142 @@ async function addComment() {
 async function toggleResolve(id, resolved) {
   await api('/api/comments/' + id, {
     method: 'PUT',
-    body: JSON.stringify({ resolved })
+    body: JSON.stringify({ resolved, username: getUsername() })
   });
   switchTab('comments');
 }
 
 async function deleteComment(id) {
   if (!confirm('删除此评论？')) return;
-  await api('/api/comments/' + id, { method: 'DELETE' });
+  await api('/api/comments/' + id, {
+    method: 'DELETE',
+    body: JSON.stringify({ username: getUsername() })
+  });
   switchTab('comments');
+}
+
+async function addMember() {
+  if (!currentDoc || currentDoc.my_role !== 'owner') {
+    showToast('只有所有者可以邀请成员', 'error');
+    return;
+  }
+  const username = document.getElementById('newMemberName').value.trim();
+  const role = document.getElementById('newMemberRole').value;
+  if (!username) { showToast('请输入用户名', 'error'); return; }
+  const { ok, data } = await api(`/api/documents/${currentDoc.id}/members`, {
+    method: 'POST',
+    body: JSON.stringify({ operator: getUsername(), username, role })
+  });
+  if (ok) {
+    showToast(`已邀请 ${username} 为 ${role}`, 'success');
+    switchTab('members');
+  } else {
+    showToast(data.error || '邀请失败', 'error');
+  }
+}
+
+async function updateMemberRole(username, newRole) {
+  if (!currentDoc || currentDoc.my_role !== 'owner') return;
+  const { ok, data } = await api(`/api/documents/${currentDoc.id}/members/${encodeURIComponent(username)}`, {
+    method: 'PUT',
+    body: JSON.stringify({ operator: getUsername(), role: newRole })
+  });
+  if (ok) {
+    showToast(`已将 ${username} 角色更新为 ${newRole}`, 'success');
+    switchTab('members');
+  } else {
+    showToast(data.error || '更新失败', 'error');
+  }
+}
+
+async function removeMember(username) {
+  if (!currentDoc || currentDoc.my_role !== 'owner') return;
+  if (!confirm(`确定移除成员 ${username}？`)) return;
+  const { ok, data } = await api(`/api/documents/${currentDoc.id}/members/${encodeURIComponent(username)}`, {
+    method: 'DELETE',
+    body: JSON.stringify({ operator: getUsername() })
+  });
+  if (ok) {
+    showToast(`已移除 ${username}`, 'success');
+    switchTab('members');
+    if (username === getUsername()) {
+      currentDoc = null;
+      document.getElementById('mainArea').style.display = 'none';
+      document.getElementById('emptyState').style.display = 'flex';
+      await loadDocuments();
+    }
+  } else {
+    showToast(data.error || '移除失败', 'error');
+  }
+}
+
+async function submitPublishRequest() {
+  if (!currentDoc) return;
+  const role = currentDoc.my_role;
+  if (role !== 'owner' && role !== 'editor') {
+    showToast('只有编辑者或所有者可以提交发布申请', 'error');
+    return;
+  }
+  const releaseNotes = document.getElementById('releaseNotesInput').value.trim();
+  const { ok, data } = await api(`/api/documents/${currentDoc.id}/publish-requests`, {
+    method: 'POST',
+    body: JSON.stringify({ requester: getUsername(), release_notes: releaseNotes })
+  });
+  if (ok) {
+    showToast('发布申请已提交', 'success');
+    switchTab('publish');
+  } else {
+    showToast(data.error || '提交失败', 'error');
+  }
+}
+
+async function approvePublishRequest(requestId) {
+  if (!currentDoc || currentDoc.my_role !== 'owner') {
+    showToast('只有所有者可以审批发布申请', 'error');
+    return;
+  }
+  const comment = prompt('审批备注（可选）：') || '';
+  const { ok, data } = await api(`/api/publish-requests/${requestId}/approve`, {
+    method: 'POST',
+    body: JSON.stringify({ reviewer: getUsername(), review_comment: comment })
+  });
+  if (ok) {
+    showToast('发布申请已通过，已生成发布版本', 'success');
+    switchTab('publish');
+  } else {
+    showToast(data.error || '审批失败', 'error');
+  }
+}
+
+async function rejectPublishRequest(requestId) {
+  if (!currentDoc || currentDoc.my_role !== 'owner') {
+    showToast('只有所有者可以驳回发布申请', 'error');
+    return;
+  }
+  const comment = prompt('驳回原因：') || '';
+  const { ok, data } = await api(`/api/publish-requests/${requestId}/reject`, {
+    method: 'POST',
+    body: JSON.stringify({ reviewer: getUsername(), review_comment: comment })
+  });
+  if (ok) {
+    showToast('发布申请已驳回', 'info');
+    switchTab('publish');
+  } else {
+    showToast(data.error || '驳回失败', 'error');
+  }
+}
+
+async function resolveConflict(conflictId) {
+  const { ok, data } = await api(`/api/conflicts/${conflictId}/resolve`, {
+    method: 'POST',
+    body: JSON.stringify({ username: getUsername() })
+  });
+  if (ok) {
+    showToast('冲突已标记为已解决', 'success');
+    switchTab('conflicts');
+  } else {
+    showToast(data.error || '操作失败', 'error');
+  }
 }
 
 function showVersions() { switchTab('versions'); }
@@ -504,8 +886,8 @@ function showComments() { switchTab('comments'); }
 async function exportDoc() {
   if (!currentDoc) return;
   const a = document.createElement('a');
-  a.href = `/api/documents/${currentDoc.id}/export`;
-  a.download = `${currentDoc.title}_v${currentDoc.version}_export.json`;
+  a.href = `/api/documents/${currentDoc.id}/export?username=${encodeURIComponent(getUsername())}`;
+  a.download = `${currentDoc.title}_v${currentDoc.version}_${currentDoc.my_role}_export.json`;
   a.click();
   showToast('导出中...', 'info');
 }
@@ -516,7 +898,8 @@ document.getElementById('searchInput').addEventListener('input', e => {
 });
 
 document.getElementById('usernameInput').addEventListener('change', () => {
-  if (currentDoc) updateVersionInfo();
+  loadDocuments();
+  if (currentDoc) openDocument(currentDoc.id);
 });
 
 document.getElementById('docContent').addEventListener('keydown', e => {
