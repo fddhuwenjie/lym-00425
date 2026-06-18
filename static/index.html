@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文档协作工具</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f6fa; color: #2c3e50; }
+.app { display: flex; height: 100vh; }
+.sidebar { width: 340px; background: #fff; border-right: 1px solid #e0e0e0; display: flex; flex-direction: column; }
+.sidebar-header { padding: 16px; border-bottom: 1px solid #eee; }
+.sidebar-header h1 { font-size: 18px; margin-bottom: 12px; }
+.sidebar-header input { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; margin-bottom: 8px; }
+.tag-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tag-chip { padding: 3px 10px; background: #eef2ff; color: #4f46e5; border-radius: 12px; font-size: 12px; cursor: pointer; border: 1px solid transparent; }
+.tag-chip.active { background: #4f46e5; color: #fff; }
+.new-doc-btn { width: 100%; padding: 10px; background: #4f46e5; color: #fff; border: none; border-radius: 6px; font-size: 14px; cursor: pointer; font-weight: 500; }
+.new-doc-btn:hover { background: #4338ca; }
+.doc-list { flex: 1; overflow-y: auto; }
+.doc-item { padding: 12px 16px; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+.doc-item:hover { background: #f9fafb; }
+.doc-item.active { background: #eef2ff; }
+.doc-item-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.doc-item-meta { font-size: 12px; color: #6b7280; margin-bottom: 6px; }
+.doc-item-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.doc-item-tag { font-size: 11px; padding: 2px 7px; background: #f3f4f6; color: #4b5563; border-radius: 10px; }
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.main-header { padding: 16px 24px; background: #fff; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 12px; }
+.main-header input { flex: 1; font-size: 20px; font-weight: 600; border: none; outline: none; padding: 4px; }
+.main-header input:focus { background: #f9fafb; border-radius: 4px; }
+.version-info { font-size: 13px; color: #6b7280; white-space: nowrap; }
+.header-btn { padding: 8px 14px; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; font-size: 13px; cursor: pointer; }
+.header-btn:hover { background: #f9fafb; }
+.header-btn.primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+.header-btn.primary:hover { background: #4338ca; }
+.header-btn.danger { color: #dc2626; border-color: #fecaca; }
+.header-btn.danger:hover { background: #fef2f2; }
+.editor-area { flex: 1; display: flex; overflow: hidden; }
+.editor-container { flex: 1; display: flex; flex-direction: column; padding: 20px; overflow: hidden; }
+.tags-input { padding: 8px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 12px; font-size: 13px; width: 100%; }
+.editor { flex: 1; padding: 16px; border: 1px solid #ddd; border-radius: 6px; resize: none; font-family: 'SF Mono', Monaco, monospace; font-size: 14px; line-height: 1.6; outline: none; }
+.editor:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+.right-panel { width: 340px; background: #fff; border-left: 1px solid #eee; display: flex; flex-direction: column; }
+.tabs { display: flex; border-bottom: 1px solid #eee; }
+.tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-size: 13px; font-weight: 500; color: #6b7280; }
+.tab.active { color: #4f46e5; border-bottom: 2px solid #4f46e5; }
+.tab-content { flex: 1; overflow-y: auto; padding: 16px; }
+.panel-section { margin-bottom: 20px; }
+.panel-section h3 { font-size: 14px; margin-bottom: 10px; color: #374151; }
+.version-item { padding: 10px; border: 1px solid #eee; border-radius: 6px; margin-bottom: 8px; }
+.version-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.version-num { font-weight: 600; color: #4f46e5; }
+.version-date { font-size: 11px; color: #9ca3af; }
+.version-editor { font-size: 12px; color: #6b7280; margin-bottom: 6px; }
+.rollback-btn { padding: 4px 10px; background: #fef3c7; color: #92400e; border: none; border-radius: 4px; font-size: 12px; cursor: pointer; }
+.rollback-btn:hover { background: #fde68a; }
+.rollback-log { padding: 8px; background: #fef3c7; border-radius: 6px; margin-bottom: 6px; font-size: 12px; }
+.comment-item { padding: 10px; border: 1px solid #eee; border-radius: 6px; margin-bottom: 8px; }
+.comment-item.resolved { opacity: 0.6; background: #f0fdf4; }
+.comment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; }
+.comment-author { font-weight: 600; color: #374151; }
+.comment-date { color: #9ca3af; }
+.comment-anchor { font-size: 11px; color: #4f46e5; background: #eef2ff; padding: 2px 6px; border-radius: 4px; margin-bottom: 6px; display: inline-block; }
+.comment-text { font-size: 13px; line-height: 1.5; }
+.comment-actions { margin-top: 8px; display: flex; gap: 6px; }
+.comment-actions button { padding: 3px 8px; font-size: 11px; border: 1px solid #d1d5db; background: #fff; border-radius: 4px; cursor: pointer; }
+.comment-actions button:hover { background: #f9fafb; }
+.new-comment textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; resize: vertical; min-height: 60px; font-family: inherit; margin-bottom: 6px; }
+.new-comment button { padding: 6px 14px; background: #4f46e5; color: #fff; border: none; border-radius: 6px; font-size: 13px; cursor: pointer; }
+.empty-state { text-align: center; padding: 40px; color: #9ca3af; }
+.empty-state-icon { font-size: 48px; margin-bottom: 12px; }
+.conflict-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.conflict-box { background: #fff; border-radius: 8px; width: 800px; max-height: 80vh; overflow: hidden; display: flex; flex-direction: column; }
+.conflict-header { padding: 16px 20px; background: #fef2f2; border-bottom: 1px solid #fecaca; }
+.conflict-header h2 { font-size: 18px; color: #991b1b; margin-bottom: 4px; }
+.conflict-header p { font-size: 13px; color: #7f1d1d; }
+.conflict-body { flex: 1; overflow-y: auto; padding: 20px; }
+.conflict-block { border: 1px solid #fecaca; border-radius: 6px; margin-bottom: 16px; overflow: hidden; }
+.conflict-block-header { padding: 8px 12px; background: #fef2f2; font-size: 13px; color: #991b1b; font-weight: 500; }
+.conflict-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.conflict-side { padding: 12px; }
+.conflict-side.yours { background: #eff6ff; }
+.conflict-side.server { background: #f0fdf4; }
+.conflict-side-label { font-size: 11px; font-weight: 600; text-transform: uppercase; margin-bottom: 6px; }
+.conflict-side.yours .conflict-side-label { color: #1d4ed8; }
+.conflict-side.server .conflict-side-label { color: #15803d; }
+.conflict-text { font-family: monospace; font-size: 12px; white-space: pre-wrap; background: #fff; padding: 8px; border-radius: 4px; border: 1px solid #e5e7eb; max-height: 140px; overflow-y: auto; }
+.merged-preview { padding: 12px; background: #fafafa; border-top: 1px solid #eee; }
+.merged-preview-label { font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #374151; }
+.merged-content { font-family: monospace; font-size: 12px; white-space: pre-wrap; background: #fff; padding: 10px; border-radius: 4px; border: 1px solid #d1d5db; max-height: 200px; overflow-y: auto; }
+.conflict-footer { padding: 16px 20px; border-top: 1px solid #eee; display: flex; gap: 10px; justify-content: flex-end; }
+.conflict-footer button { padding: 8px 18px; border-radius: 6px; font-size: 14px; cursor: pointer; border: 1px solid #d1d5db; background: #fff; }
+.conflict-footer button.primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+.conflict-footer button.primary:hover { background: #4338ca; }
+.toast { position: fixed; top: 20px; right: 20px; padding: 12px 20px; border-radius: 6px; color: #fff; font-size: 14px; z-index: 2000; animation: slideIn 0.3s; }
+.toast.success { background: #16a34a; }
+.toast.error { background: #dc2626; }
+.toast.info { background: #4f46e5; }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.user-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #f3f4f6; border-radius: 12px; font-size: 12px; }
+.user-badge input { border: none; background: transparent; outline: none; width: 80px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h1>📝 文档协作</h1>
+      <input type="text" id="searchInput" placeholder="搜索文档...">
+      <div class="tag-filter" id="tagFilter"></div>
+      <div style="margin-bottom: 10px;">
+        <div class="user-badge">
+          👤 <input type="text" id="usernameInput" placeholder="用户名" value="UserA">
+        </div>
+      </div>
+      <button class="new-doc-btn" onclick="createDocument()">+ 新建文档</button>
+    </div>
+    <div class="doc-list" id="docList"></div>
+  </aside>
+
+  <main class="main" id="mainArea" style="display:none;">
+    <div class="main-header">
+      <input type="text" id="docTitle" placeholder="文档标题">
+      <span class="version-info" id="versionInfo"></span>
+      <button class="header-btn" onclick="showVersions()">📚 版本</button>
+      <button class="header-btn" onclick="showComments()">💬 评论</button>
+      <button class="header-btn" onclick="exportDoc()">📤 导出</button>
+      <button class="header-btn primary" onclick="saveDocument()">💾 保存</button>
+      <button class="header-btn danger" onclick="deleteDocument()">🗑️</button>
+    </div>
+    <div class="editor-area">
+      <div class="editor-container">
+        <input type="text" class="tags-input" id="docTags" placeholder="标签（逗号分隔，如：需求,设计,前端）">
+        <textarea class="editor" id="docContent" placeholder="开始写作..."></textarea>
+      </div>
+      <aside class="right-panel" id="rightPanel">
+        <div class="tabs">
+          <div class="tab active" data-tab="versions" onclick="switchTab('versions')">版本历史</div>
+          <div class="tab" data-tab="comments" onclick="switchTab('comments')">评论标注</div>
+          <div class="tab" data-tab="rollbacks" onclick="switchTab('rollbacks')">回滚记录</div>
+        </div>
+        <div class="tab-content" id="tabContent"></div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="main" id="emptyState" style="display:flex;align-items:center;justify-content:center;">
+    <div class="empty-state">
+      <div class="empty-state-icon">📄</div>
+      <h2 style="margin-bottom:8px;">选择或创建一个文档</h2>
+      <p>从左侧列表选择文档，或点击"新建文档"开始</p>
+    </div>
+  </div>
+</div>
+
+<div id="conflictModal" class="conflict-modal" style="display:none;"></div>
+<div id="toastContainer"></div>
+
+<script>
+let documents = [];
+let currentDoc = null;
+let currentTab = 'versions';
+let activeTagFilter = '';
+let searchQuery = '';
+
+function showToast(message, type = 'info') {
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.textContent = message;
+  document.getElementById('toastContainer').appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function getUsername() {
+  return document.getElementById('usernameInput').value.trim() || 'anonymous';
+}
+
+async function api(url, options = {}) {
+  const res = await fetch(url, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+}
+
+async function loadDocuments() {
+  const { data } = await api('/api/documents' + (activeTagFilter ? '?tag=' + encodeURIComponent(activeTagFilter) : ''));
+  documents = data || [];
+  renderDocList();
+  renderTagFilter();
+}
+
+function renderTagFilter() {
+  const allTags = new Set();
+  documents.forEach(d => (d.tags || []).forEach(t => allTags.add(t)));
+  const container = document.getElementById('tagFilter');
+  let html = '<span class="tag-chip ' + (activeTagFilter === '' ? 'active' : '') + '" onclick="filterByTag(\'\')">全部</span>';
+  Array.from(allTags).forEach(tag => {
+    html += '<span class="tag-chip ' + (activeTagFilter === tag ? 'active' : '') + '" onclick="filterByTag(\'' + tag.replace(/'/g, "\\'") + '\')">' + tag + '</span>';
+  });
+  container.innerHTML = html;
+}
+
+function filterByTag(tag) {
+  activeTagFilter = tag;
+  loadDocuments();
+}
+
+function renderDocList() {
+  const q = searchQuery.toLowerCase();
+  const filtered = documents.filter(d =>
+    !q || d.title.toLowerCase().includes(q) || d.content.toLowerCase().includes(q)
+  );
+  const list = document.getElementById('docList');
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty-state" style="padding:30px;"><div style="font-size:32px;">📭</div><p style="font-size:13px;margin-top:8px;">暂无文档</p></div>';
+    return;
+  }
+  list.innerHTML = filtered.map(d => `
+    <div class="doc-item ${currentDoc && currentDoc.id === d.id ? 'active' : ''}" onclick="openDocument(${d.id})">
+      <div class="doc-item-title">${escapeHtml(d.title)} <span style="color:#9ca3af;font-weight:normal;font-size:11px;">v${d.version}</span></div>
+      <div class="doc-item-meta">👤 ${escapeHtml(d.last_editor)} · ${d.updated_at}</div>
+      <div class="doc-item-tags">${(d.tags || []).map(t => '<span class="doc-item-tag">' + escapeHtml(t) + '</span>').join('')}</div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function createDocument() {
+  const { data } = await api('/api/documents', {
+    method: 'POST',
+    body: JSON.stringify({
+      title: '未命名文档',
+      content: '',
+      tags: [],
+      editor: getUsername()
+    })
+  });
+  showToast('文档已创建', 'success');
+  await loadDocuments();
+  openDocument(data.id);
+}
+
+async function openDocument(id) {
+  const { data } = await api('/api/documents/' + id);
+  currentDoc = data;
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('mainArea').style.display = 'flex';
+  document.getElementById('docTitle').value = data.title;
+  document.getElementById('docContent').value = data.content;
+  document.getElementById('docTags').value = (data.tags || []).join(', ');
+  updateVersionInfo();
+  renderDocList();
+  switchTab(currentTab);
+}
+
+function updateVersionInfo() {
+  if (currentDoc) {
+    document.getElementById('versionInfo').textContent = `v${currentDoc.version} · ${currentDoc.updated_at} · 👤 ${currentDoc.last_editor}`;
+  }
+}
+
+async function saveDocument(force = false, conflictMode = 'detect') {
+  if (!currentDoc) return;
+  const title = document.getElementById('docTitle').value.trim() || '未命名文档';
+  const content = document.getElementById('docContent').value;
+  const tags = document.getElementById('docTags').value.split(',').map(t => t.trim()).filter(Boolean);
+
+  const payload = {
+    title,
+    content,
+    tags,
+    editor: getUsername(),
+    base_version: currentDoc.version,
+    base_checksum: currentDoc.checksum,
+    base_content: currentDoc.content,
+    conflict_mode: conflictMode
+  };
+
+  const res = await api('/api/documents/' + currentDoc.id, {
+    method: 'PUT',
+    body: JSON.stringify(payload)
+  });
+
+  if (res.status === 409 && res.data.status === 'conflict') {
+    showConflictModal(res.data);
+    return;
+  }
+
+  if (res.ok) {
+    currentDoc = res.data.document;
+    updateVersionInfo();
+    showToast('已保存 v' + currentDoc.version, 'success');
+    await loadDocuments();
+    switchTab(currentTab);
+  } else {
+    showToast(res.data.error || '保存失败', 'error');
+  }
+}
+
+function showConflictModal(data) {
+  const modal = document.getElementById('conflictModal');
+  let conflictsHtml = '';
+  if (data.conflicts && data.conflicts.length > 0) {
+    data.conflicts.forEach((c, i) => {
+      conflictsHtml += `
+        <div class="conflict-block">
+          <div class="conflict-block-header">⚠️ 冲突 #${i + 1}：第 ${c.line_start} - ${c.line_end} 行</div>
+          <div class="conflict-sides">
+            <div class="conflict-side yours">
+              <div class="conflict-side-label">你的修改</div>
+              <div class="conflict-text">${escapeHtml(c.user_text || '(空)')}</div>
+            </div>
+            <div class="conflict-side server">
+              <div class="conflict-side-label">服务器版本 (v${data.server_version})</div>
+              <div class="conflict-text">${escapeHtml(c.server_text || '(空)')}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  modal.innerHTML = `
+    <div class="conflict-box">
+      <div class="conflict-header">
+        <h2>🔀 编辑冲突</h2>
+        <p>检测到冲突：你基于 v${data.your_base_version} 编辑，但服务器已是 v${data.server_version}</p>
+      </div>
+      <div class="conflict-body">
+        ${conflictsHtml}
+        <div class="merged-preview">
+          <div class="merged-preview-label">合并预览（包含冲突标记）：</div>
+          <div class="merged-content">${escapeHtml(data.merged_content)}</div>
+        </div>
+      </div>
+      <div class="conflict-footer">
+        <button onclick="closeConflictModal(); acceptServerVersion()">接受服务器版本</button>
+        <button onclick="closeConflictModal(); applyMerged()">使用合并版本</button>
+        <button class="primary" onclick="closeConflictModal(); forceSave()">强制覆盖我的版本</button>
+      </div>
+    </div>
+  `;
+  modal.style.display = 'flex';
+  window._conflictData = data;
+}
+
+function closeConflictModal() {
+  document.getElementById('conflictModal').style.display = 'none';
+}
+
+function acceptServerVersion() {
+  saveDocument(false, 'accept_server');
+}
+
+function applyMerged() {
+  if (window._conflictData) {
+    document.getElementById('docContent').value = window._conflictData.merged_content;
+    setTimeout(() => saveDocument(false, 'force'), 100);
+  }
+}
+
+function forceSave() {
+  saveDocument(false, 'force');
+}
+
+async function deleteDocument() {
+  if (!currentDoc) return;
+  if (!confirm('确定删除此文档？所有版本和评论都会丢失。')) return;
+  await api('/api/documents/' + currentDoc.id, { method: 'DELETE' });
+  showToast('文档已删除', 'success');
+  currentDoc = null;
+  document.getElementById('mainArea').style.display = 'none';
+  document.getElementById('emptyState').style.display = 'flex';
+  await loadDocuments();
+}
+
+async function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  if (!currentDoc) return;
+  const content = document.getElementById('tabContent');
+
+  if (tab === 'versions') {
+    const { data } = await api(`/api/documents/${currentDoc.id}/versions`);
+    content.innerHTML = `
+      <div class="panel-section">
+        <h3>历史版本（${data.length}）</h3>
+        ${data.map(v => `
+          <div class="version-item">
+            <div class="version-item-header">
+              <span class="version-num">v${v.version}</span>
+              <span class="version-date">${v.created_at}</span>
+            </div>
+            <div class="version-editor">👤 ${escapeHtml(v.editor)}</div>
+            <div style="font-size:12px;color:#6b7280;margin-bottom:8px;">${escapeHtml(v.title)}</div>
+            ${v.version < currentDoc.version ? `<button class="rollback-btn" onclick="rollbackTo(${v.version})">⏪ 回滚到此版本</button>` : '<span style="font-size:11px;color:#16a34a;">✓ 当前版本</span>'}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (tab === 'comments') {
+    const { data } = await api(`/api/documents/${currentDoc.id}/comments`);
+    content.innerHTML = `
+      <div class="panel-section new-comment">
+        <h3>新建评论</h3>
+        <textarea id="newCommentText" placeholder="输入评论内容...（可先在编辑器中选中文本作为锚点）"></textarea>
+        <button onclick="addComment()">💬 添加评论</button>
+      </div>
+      <div class="panel-section">
+        <h3>所有评论（${data.length}）</h3>
+        ${data.length === 0 ? '<p style="font-size:13px;color:#9ca3af;">暂无评论</p>' : data.map(c => `
+          <div class="comment-item ${c.resolved ? 'resolved' : ''}">
+            <div class="comment-header">
+              <span class="comment-author">👤 ${escapeHtml(c.author)}</span>
+              <span class="comment-date">${c.created_at}</span>
+            </div>
+            ${c.anchor_text ? `<div class="comment-anchor">📎 "${escapeHtml(c.anchor_text.substring(0, 50))}${c.anchor_text.length > 50 ? '...' : ''}"</div>` : ''}
+            <div class="comment-text">${escapeHtml(c.content)}</div>
+            <div class="comment-actions">
+              <button onclick="toggleResolve(${c.id}, ${c.resolved ? 0 : 1})">${c.resolved ? '↩️ 重新打开' : '✓ 标记已解决'}</button>
+              <button onclick="deleteComment(${c.id})">🗑️ 删除</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (tab === 'rollbacks') {
+    const { data } = await api(`/api/documents/${currentDoc.id}/rollback-logs`);
+    content.innerHTML = `
+      <div class="panel-section">
+        <h3>回滚记录（${data.length}）</h3>
+        ${data.length === 0 ? '<p style="font-size:13px;color:#9ca3af;">暂无回滚记录</p>' : data.map(r => `
+          <div class="rollback-log">
+            <div>👤 ${escapeHtml(r.operator)} · ${r.created_at}</div>
+            <div>从 <strong>v${r.from_version}</strong> 回滚到 <strong>v${r.to_version}</strong></div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+}
+
+async function rollbackTo(version) {
+  if (!confirm(`确定回滚到 v${version}？将创建新版本保留当前状态。`)) return;
+  const res = await api(`/api/documents/${currentDoc.id}/rollback`, {
+    method: 'POST',
+    body: JSON.stringify({ version, operator: getUsername() })
+  });
+  if (res.ok) {
+    currentDoc = res.data.document;
+    document.getElementById('docTitle').value = currentDoc.title;
+    document.getElementById('docContent').value = currentDoc.content;
+    document.getElementById('docTags').value = (currentDoc.tags || []).join(', ');
+    updateVersionInfo();
+    showToast(`已回滚到 v${version}（当前 v${currentDoc.version}）`, 'success');
+    await loadDocuments();
+    switchTab(currentTab);
+  }
+}
+
+async function addComment() {
+  const text = document.getElementById('newCommentText').value.trim();
+  if (!text) { showToast('请输入评论内容', 'error'); return; }
+  const editor = document.getElementById('docContent');
+  const anchor = editor.value.substring(editor.selectionStart, editor.selectionEnd);
+  await api(`/api/documents/${currentDoc.id}/comments`, {
+    method: 'POST',
+    body: JSON.stringify({
+      author: getUsername(),
+      content: text,
+      version: currentDoc.version,
+      anchor_text: anchor,
+      start_pos: editor.selectionStart,
+      end_pos: editor.selectionEnd
+    })
+  });
+  showToast('评论已添加', 'success');
+  switchTab('comments');
+}
+
+async function toggleResolve(id, resolved) {
+  await api('/api/comments/' + id, {
+    method: 'PUT',
+    body: JSON.stringify({ resolved })
+  });
+  switchTab('comments');
+}
+
+async function deleteComment(id) {
+  if (!confirm('删除此评论？')) return;
+  await api('/api/comments/' + id, { method: 'DELETE' });
+  switchTab('comments');
+}
+
+function showVersions() { switchTab('versions'); }
+function showComments() { switchTab('comments'); }
+
+async function exportDoc() {
+  if (!currentDoc) return;
+  const a = document.createElement('a');
+  a.href = `/api/documents/${currentDoc.id}/export`;
+  a.download = `${currentDoc.title}_v${currentDoc.version}_export.json`;
+  a.click();
+  showToast('导出中...', 'info');
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  renderDocList();
+});
+
+document.getElementById('usernameInput').addEventListener('change', () => {
+  if (currentDoc) updateVersionInfo();
+});
+
+document.getElementById('docContent').addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    e.preventDefault();
+    saveDocument();
+  }
+});
+
+loadDocuments();
+</script>
+</body>
+</html>
